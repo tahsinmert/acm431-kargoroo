@@ -12,16 +12,16 @@ Classes, work, and limited pickup hours can make it difficult for students to co
 
 ## Planned workflow
 
-1. **Request a pickup.** The recipient specifies where the package can be collected and when it needs to be picked up.
-2. **Accept and collect.** Another student accepts the request and collects the package where third-party pickup is permitted.
-3. **Arrange a meeting.** Both students agree on a time and place to meet.
-4. **Confirm the handover.** At the meeting, the students use QR code verification to confirm that the package has been handed to the recipient and close the request.
+1. **Request or offer a pickup.** Students select a delivery company. Kargoroo matches a requester with a helper who selected the same company.
+2. **Collect and verify the package.** The requester shares pickup details with the matched helper. After collection, the helper uploads a photo for the requester to check.
+3. **Arrange a meeting.** The two students agree on a time and place for the handover.
+4. **Confirm receipt.** The helper displays a unique QR code. The requester scans it after receiving the package, and Kargoroo marks the transaction as **Delivered**.
 
-Pickup on someone else's behalf depends on the rules of the pickup location. The QR code is intended for the handover between students.
+Pickup on someone else's behalf depends on the rules of the pickup location. The handover QR code is used when the two students meet.
 
 ## Project status
 
-Kargoroo is in the planning stage. This repository contains project documentation and contribution guidelines. Application development has yet to begin.
+The design prototypes cover two approaches to meeting coordination. Application development has yet to begin. The [product brief](docs/product-brief.md) records both prototypes, the proposed pickup and handover workflow, and the decisions still open before implementation.
 
 ## Contributing and support
 
