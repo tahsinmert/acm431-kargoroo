@@ -1,0 +1,31 @@
+name: Report a problem
+description: Report an error in the documentation or unexpected behavior in an implementation.
+body:
+  - type: markdown
+    attributes:
+      value: Use the [security policy](https://github.com/tahsinmert/acm431-kargoroo/blob/main/SECURITY.md) for vulnerabilities. Remove student details, tracking numbers, package labels, and QR codes from any examples.
+  - type: input
+    id: affected-area
+    attributes:
+      label: Affected page or workflow
+      description: Include the file path, link, or workflow step.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Describe the problem and the steps to reproduce it, if applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Include a commit, device, operating system, or redacted screenshot if relevant.

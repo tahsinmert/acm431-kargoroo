@@ -1,0 +1,22 @@
+name: Propose an improvement
+description: Suggest a change to the planned app, pickup workflow, or project documentation.
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Student scenario or project need
+      description: Describe who is affected, what they are trying to do, and where they run into difficulty.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: Explain what should be possible after this change.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed approach
+      description: If you have an approach in mind, describe it and note any relevant pickup rules, privacy constraints, or accessibility needs.
