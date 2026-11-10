@@ -1,31 +1,167 @@
 <p align="center">
-  <img src="assets/kargoroo-logo.png" alt="Kargoroo logo" width="440">
+  <img src="assets/kargoroo-logo.png" alt="Kargoroo logo" width="400">
 </p>
 
 # Kargoroo
 
-Kargoroo is a planned mobile app for peer-to-peer package pickup on university campuses. It helps a student find someone who can collect a package on their behalf, arrange a meeting, and confirm the handover with a QR code.
+**Peer-to-peer package pickup for university students.**
 
-## Overview
+Kargoroo is a mobile app concept that connects a student who cannot collect a package with a student who can collect it on their behalf. The two students coordinate an in-person handover and confirm receipt with a QR code.
 
-Classes, work, and limited pickup hours can make it difficult for students to collect packages on time. A student who is already near the pickup point may be able to help, but arranging the favor informally leaves the recipient to find someone, coordinate a meeting, and confirm that the package reached the right person. Kargoroo brings those steps into a single request.
+**Project stage:** Design prototypes and product planning. Mobile app development has yet to begin.
 
-## Planned workflow
+[Product overview](#product-overview) · [Pickup workflow](#pickup-workflow) · [Handover verification](#handover-verification) · [Conceptual data model](#conceptual-data-model) · [Development plan](#development-plan) · [Working as a team](#working-as-a-team)
 
-1. **Request or offer a pickup.** Students select a delivery company. Kargoroo matches a requester with a helper who selected the same company.
-2. **Collect and verify the package.** The requester shares pickup details with the matched helper. After collection, the helper uploads a photo for the requester to check.
-3. **Arrange a meeting.** The two students agree on a time and place for the handover.
-4. **Confirm receipt.** The helper displays a unique QR code. The requester scans it after receiving the package, and Kargoroo marks the transaction as **Delivered**.
+## Product overview
 
-Pickup on someone else's behalf depends on the rules of the pickup location. The handover QR code is used when the two students meet.
+Classes, work, and limited pickup hours can make it difficult to collect a package on time. Students already ask in group chats whether someone is visiting the same carrier and can collect an additional package. Those conversations leave each pair to work out what to share, where to meet, and how to confirm receipt. Kargoroo gives each pickup a shared record from the initial request to the handover.
 
-## Project status
+| Participant | Responsibility |
+| --- | --- |
+| **Requester** | Opens a pickup request, shares the details required for collection, checks the package photo, and confirms receipt. |
+| **Helper** | Offers to collect an additional package, records the pickup with a photo, and hands the package to the requester. |
+| **Carrier or pickup point** | Determines whether a third party can collect the package and what authorization they need. |
 
-The design prototypes cover two approaches to meeting coordination. Application development has yet to begin. The [product brief](docs/product-brief.md) records both prototypes, the proposed pickup and handover workflow, and the decisions still open before implementation.
+For example, a student with a class during pickup hours can request help from another student who is already collecting a package from the same carrier. After checking the package photo, the requester can meet the helper on campus and confirm receipt in person.
 
-## Contributing and support
+## Pickup workflow
 
-Read the [contribution guidelines](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md) before opening an issue or pull request. See [support](SUPPORT.md) for project questions, [accessibility](ACCESSIBILITY.md) for accessibility feedback, and the [security policy](SECURITY.md) for confidential vulnerability reports.
+The design starts with two actions: requesting a pickup and offering to help. Kargoroo matches the requester and helper automatically when they select the same carrier. Once matched, the requester shares the tracking number and any pickup code needed for collection with the helper.
+
+```mermaid
+flowchart TD
+    R["Requester creates a pickup request"] --> M["Match by delivery company"]
+    H["Helper offers to collect a package"] --> M
+    M --> P["Requester shares pickup details with the helper"]
+    P --> C["Helper collects the package and uploads a photo"]
+    C --> V["Requester checks the package photo"]
+    V --> S["Both students arrange a meeting"]
+    S --> Q["Requester receives the package and scans the helper's QR code"]
+    Q --> D["Transaction marked Delivered"]
+```
+
+A carrier match identifies a possible helper. Collection still depends on the rules of the pickup point. The photo helps the requester identify the package before the meeting.
+
+### Meeting coordination prototypes
+
+| | Version 1 | Version 2 |
+| --- | --- | --- |
+| **Propose a meeting** | Either student suggests a place and time in the transaction chat. | The helper enters a meeting place, date, and time in a structured proposal. |
+| **Agree or change** | The students work out changes in the same conversation. | The requester confirms the proposal or sends a different arrangement. |
+| **Handle delays** | A student sends an update in chat. | The mockup includes quick actions for arrival, a short delay, and rescheduling. |
+
+Both versions appear in the design presentation. The choice between chat and structured proposals is open. [Product brief](docs/product-brief.md#meeting-coordination-prototypes)
+
+## Handover verification
+
+At the meeting, the helper displays a unique QR code for the handover. The requester scans it after taking possession of the package. A successful confirmation marks the transaction **Delivered**.
+
+```mermaid
+sequenceDiagram
+    participant H as Helper
+    participant R as Requester
+    participant K as Kargoroo
+
+    H->>R: Hand over the package
+    H->>K: Open the handover QR code
+    K-->>H: Display a unique code
+    H-->>R: Present the code
+    R->>K: Scan the code to confirm receipt
+    K-->>R: Show the transaction as Delivered
+```
+
+The carrier's pickup code is used at collection. The Kargoroo QR code is used between the two students at handover. The team still needs to decide how to bind the QR code to a transaction, when it expires, how repeated scans are handled, and how a requester can confirm receipt when scanning is unavailable.
+
+## Conceptual data model
+
+The diagram names the records involved in the proposed workflow. It illustrates one active match per request or offer. Storage, field definitions, and match history remain design decisions.
+
+```mermaid
+erDiagram
+    STUDENT ||--o{ PICKUP_REQUEST : creates
+    STUDENT ||--o{ HELP_OFFER : makes
+    PICKUP_REQUEST ||--o| PICKUP_MATCH : receives
+    HELP_OFFER ||--o| PICKUP_MATCH : supports
+    PICKUP_MATCH ||--o| COLLECTION_EVIDENCE : records
+    PICKUP_MATCH ||--o| MEETING_ARRANGEMENT : coordinates
+    PICKUP_MATCH ||--o| HANDOVER_CONFIRMATION : completes
+```
+
+- **Pickup request and help offer** capture the two sides of a carrier match.
+- **Collection evidence** gives the requester a photo to check against their expected package.
+- **Meeting arrangement** records the agreed place and time. Its interface depends on which prototype the team selects.
+- **Handover confirmation** records the requester's receipt of the package.
+
+### Privacy and accessibility
+
+Pickup codes, package photos, and student details should be shared only with participants who need them for the transaction. The team needs to agree on which details to collect, how long to retain them, and how to handle labels that show extra personal information. Use fictional or redacted examples in issues, PRs, and screenshots.
+
+Students should be able to navigate the workflow with assistive technology and confirm receipt when they cannot use a camera. See the [accessibility guidance](ACCESSIBILITY.md) and [security policy](SECURITY.md).
+
+## Development plan
+
+This proposed order takes the project from a design concept to a complete pickup scenario that the team can demonstrate with fictional packages.
+
+| Milestone | Demonstration target |
+| --- | --- |
+| **Project foundation** | A teammate can clone the repo, follow the setup instructions, and run the app locally. |
+| **Request and match** | Two test students select the same carrier, submit a request and an offer, and see the resulting match. |
+| **Collection and meeting** | The helper adds a test package photo. The requester checks it, and both students agree on a meeting. |
+| **Handover** | The requester scans the helper's code and the transaction reaches **Delivered** after a successful confirmation. |
+| **Recovery and accessibility** | The team exercises a failed pickup, a missed meeting, an invalid scan, and a handover without camera access. |
+
+Before implementation, confirm the pickup locations that allow delegated collection, decide how student eligibility is checked, and select a meeting prototype. The [product brief](docs/product-brief.md#decisions-before-implementation) tracks the open decisions.
+
+## Working as a team
+
+Everyone works from the same repository. Start each task from an updated `main`, make the change on a short-lived branch, and open a pull request back to `main`. Use [Issues](https://github.com/tahsinmert/acm431-kargoroo/issues) to assign work and link the relevant issue in the PR.
+
+```mermaid
+flowchart LR
+    I["Assigned issue"] --> B["Branch from main"]
+    B --> P["Push branch and open PR"]
+    P --> R["Teammate reviews"]
+    R -->|Changes requested| P
+    R -->|Approved| M["Squash and merge into main"]
+```
+
+### Clone the repository
+
+Accept the GitHub collaborator invitation and authenticate with your GitHub account before cloning.
+
+```bash
+git clone https://github.com/tahsinmert/acm431-kargoroo.git
+cd acm431-kargoroo
+```
+
+### Start a task
+
+Use a descriptive branch name such as `feature/pickup-request`, `fix/handover-status`, or `docs/pickup-rules`.
+
+```bash
+git switch main
+git pull --ff-only
+git switch -c docs/pickup-rules
+```
+
+For this example, update the product brief, then stage that file and push your branch.
+
+```bash
+git add docs/product-brief.md
+git commit -m "Document campus pickup rules"
+git push -u origin docs/pickup-rules
+```
+
+On GitHub, open a PR targeting `main`, use the PR template to describe how you checked the change, and request a review from a teammate. After approval, use **Squash and merge** and delete the merged branch. See the [contribution guidelines](CONTRIBUTING.md).
+
+## Project resources
+
+| Resource | Where to go |
+| --- | --- |
+| Product decisions and the original design presentation | [Product brief](docs/product-brief.md) |
+| Work planning, suggestions, and project questions | [Issues](https://github.com/tahsinmert/acm431-kargoroo/issues) and [support](SUPPORT.md) |
+| Contribution process and community expectations | [Contributing](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md) |
+| Accessibility feedback and private vulnerability reports | [Accessibility](ACCESSIBILITY.md) and [security policy](SECURITY.md) |
 
 ## License
 
