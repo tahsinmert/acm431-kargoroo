@@ -1,4 +1,4 @@
-# Contributing to Pako
+# Contributing to Kargoroo
 
 The project is in the planning stage. Contributions are most useful when they clarify the pickup and handover workflow, identify constraints at pickup locations, or improve the project documentation.
 

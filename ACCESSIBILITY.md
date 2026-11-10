@@ -1,6 +1,6 @@
 # Accessibility
 
-Pako aims to make it possible for students to request a pickup, arrange a meeting, and confirm a handover using assistive technology. Design and implementation should account for screen readers, larger text, and students who cannot reliably use a camera or scan a QR code.
+Kargoroo aims to make it possible for students to request a pickup, arrange a meeting, and confirm a handover using assistive technology. Design and implementation should account for screen readers, larger text, and students who cannot reliably use a camera or scan a QR code.
 
 ## Report a barrier
 
